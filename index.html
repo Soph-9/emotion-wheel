@@ -4,6 +4,11 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>情緒探索水平圖片轉盤 | Canva 互動教學工具</title>
+  <!-- 讓 Canva Embed 識別並允許直接嵌入的 oEmbed 自動探索標籤 -->
+  <link rel="alternate" type="application/json+oembed" href="https://soph-9.github.io/emotion-wheel/oembed.json" title="情緒探索水平圖片轉盤" />
+  <meta property="og:title" content="情緒探索水平圖片轉盤" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://soph-9.github.io/emotion-wheel/" />
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -132,7 +137,7 @@
 
       <!-- 水平單張聚焦轉盤視窗 -->
       <div class="relative w-full flex flex-col items-center justify-center my-1">
-        <!-- 頂部中央紅色/靛色指示三角標記 -->
+        <!-- 頂部中央指示三角標記 -->
         <div class="z-20 -mb-2.5 drop-shadow">
           <svg class="w-7 h-7 text-indigo-600" viewBox="0 0 24 24" fill="currentColor">
             <path d="M12 18L4 6h16l-8 12z" />
@@ -144,7 +149,7 @@
           class="relative overflow-hidden bg-white border-4 border-indigo-500/90 shadow-xl transition-all duration-300 select-none flex items-center justify-center"
           style="width: 300px; height: 300px; border-radius: 28px;">
 
-          <!-- 水平移動軌道 (內部動態產生三張緩衝卡片：前一張、當前張、下一張，實現無縫平行滑動) -->
+          <!-- 水平移動軌道 (內部動態產生緩衝卡片，實現無縫平行滑動) -->
           <div id="carousel-track" class="absolute inset-0 flex items-center">
             <!-- 由 JS 動態渲染圖片卡片 -->
           </div>
@@ -382,7 +387,7 @@
           <strong>完成圖片與參數設定：</strong>先在畫面中上傳您的情緒照片，並選擇合適的底色（例如「透明底」或與您 Canva 投影片相同的背景色）。
         </li>
         <li>
-          <strong>發佈為網頁網址：</strong>將此單一 HTML 檔案免費託管至 <span class="font-semibold text-slate-800">Netlify Drop</span>、<span class="font-semibold text-slate-800">Vercel</span> 或 <span class="font-semibold text-slate-800">GitHub Pages</span> 取得公開網址（HTTPS）。
+          <strong>發佈為網頁網址：</strong>將此單一 HTML 檔案免費託管至 <span class="font-semibold text-slate-800">CodePen</span> 或 <span class="font-semibold text-slate-800">GitHub Pages</span> 取得公開網址。
         </li>
         <li>
           <strong>在 Canva 中嵌入：</strong>開啟您的 Canva 簡報，點擊左側工具列的 <strong>「應用程式 (Apps)」</strong> → 搜尋 <strong>「嵌入 (Embed)」</strong>，貼上網址即可直接在投影片上點擊旋轉！
@@ -411,77 +416,75 @@
      */
 
     // --------------------------------------------------------------------------
-    // 1. 內建預設情緒資料定義 (第一階 6 張 + 第二階額外 26 張 = 32 張 + 第三階 12 張)
+    // 1. 預設三階段情緒圖庫定義 (內建高質感 SVG 向量插畫 DataURI，免外部圖檔即可立即運作)
     // --------------------------------------------------------------------------
     const STAGE1_DEFAULTS = [
-      { id: 'happy', key: 'happy', label: 'happy 開心', emoji: '😄', bg: '#FFEDD5', accent: '#F97316' },
-      { id: 'sad', key: 'sad', label: 'sad 難過', emoji: '😢', bg: '#CCFBF1', accent: '#0D9488' },
-      { id: 'angry', key: 'angry', label: 'angry 生氣', emoji: '😠', bg: '#FEE2E2', accent: '#EF4444' },
-      { id: 'scared', key: 'scared', label: 'scared 害怕', emoji: '😨', bg: '#F3E8FF', accent: '#9333EA' },
-      { id: 'surprised', key: 'surprised', label: 'surprised 驚訝', emoji: '😲', bg: '#FCE7F3', accent: '#EC4899' },
-      { id: 'disgusted', key: 'disgusted', label: 'disgusted 厭惡', emoji: '🤢', bg: '#DCFCE7', accent: '#10B981' }
+      { id: 's1_1', key: 'happy', label: 'happy 開心', emoji: '😄', bg: '#FEF9C3', accent: '#EAB308' },
+      { id: 's1_2', key: 'angry', label: 'angry 生氣', emoji: '😠', bg: '#FEE2E2', accent: '#EF4444' },
+      { id: 's1_3', key: 'sad', label: 'sad 難過', emoji: '😢', bg: '#DBEAFE', accent: '#3B82F6' },
+      { id: 's1_4', key: 'scared', label: 'scared 害怕', emoji: '😨', bg: '#F3E8FF', accent: '#A855F7' },
+      { id: 's1_5', key: 'surprised', label: 'surprised 驚訝', emoji: '😲', bg: '#FFEDD5', accent: '#F97316' },
+      { id: 's1_6', key: 'calm', label: 'calm 平靜', emoji: '😌', bg: '#DCFCE7', accent: '#22C55E' }
     ];
 
-    // 第二階除繼承第一階 6 張外，額外擴充的 26 張複雜情緒（共 32 張，獨立包含 joy、fear、tired、worried、annoyed、anxious）
+    // 第二階擴充 26 張 (搭配第一階 6 張共 32 張)
     const STAGE2_EXTRA_DEFAULTS = [
-      { id: 'joy', key: 'joy', label: 'joy 愉快', emoji: '😊', bg: '#FFEDD5', accent: '#F97316' },
-      { id: 'fear', key: 'fear', label: 'fear 顫慄', emoji: '😱', bg: '#F3E8FF', accent: '#7E22CE' },
-      { id: 'tired', key: 'tired', label: 'tired 疲累', emoji: '😪', bg: '#CCFBF1', accent: '#0F766E' },
-      { id: 'worried', key: 'worried', label: 'worried 擔憂', emoji: '😟', bg: '#F3E8FF', accent: '#9333EA' },
-      { id: 'annoyed', key: 'annoyed', label: 'annoyed 惱人', emoji: '😤', bg: '#FEE2E2', accent: '#DC2626' },
-      { id: 'anxious', key: 'anxious', label: 'anxious 焦慮', emoji: '😰', bg: '#EDE9FE', accent: '#6D28D9' },
-      { id: 'excited', key: 'excited', label: 'excited 興奮', emoji: '🤩', bg: '#FEF9C3', accent: '#EAB308' },
-      { id: 'proud', key: 'proud', label: 'proud 驕傲', emoji: '😌', bg: '#FFEDD5', accent: '#EA580C' },
-      { id: 'calm', key: 'calm', label: 'calm 平靜', emoji: '🧘', bg: '#ECFDF5', accent: '#10B981' },
-      { id: 'grateful', key: 'grateful', label: 'grateful 感激', emoji: '🥰', bg: '#FCE7F3', accent: '#DB2777' },
-      { id: 'hopeful', key: 'hopeful', label: 'hopeful 充滿希望', emoji: '✨', bg: '#FEF3C7', accent: '#D97706' },
-      { id: 'confused', key: 'confused', label: 'confused 困惑', emoji: '😕', bg: '#F3E8FF', accent: '#9333EA' },
-      { id: 'frustrated', key: 'frustrated', label: 'frustrated 挫折', emoji: '😫', bg: '#FEE2E2', accent: '#B91C1C' },
-      { id: 'disappointed', key: 'disappointed', label: 'disappointed 失望', emoji: '😞', bg: '#E2E8F0', accent: '#475569' },
-      { id: 'lonely', key: 'lonely', label: 'lonely 孤單', emoji: '🥺', bg: '#E0F2FE', accent: '#0284C7' },
-      { id: 'jealous', key: 'jealous', label: 'jealous 嫉妒', emoji: '😒', bg: '#D1FAE5', accent: '#059669' },
-      { id: 'ashamed', key: 'ashamed', label: 'ashamed 羞愧', emoji: '😳', bg: '#FFE4E6', accent: '#F43F5E' },
-      { id: 'guilty', key: 'guilty', label: 'guilty 內疚', emoji: '😔', bg: '#F1F5F9', accent: '#64748B' },
-      { id: 'embarrassed', key: 'embarrassed', label: 'embarrassed 尷尬', emoji: '😅', bg: '#FFE4E6', accent: '#E11D48' },
-      { id: 'overwhelmed', key: 'overwhelmed', label: 'overwhelmed 不知所措', emoji: '😵‍💫', bg: '#FEE2E2', accent: '#EF4444' },
-      { id: 'nervous', key: 'nervous', label: 'nervous 緊張', emoji: '😬', bg: '#E0E7FF', accent: '#4F46E5' },
-      { id: 'relieved', key: 'relieved', label: 'relieved 鬆一口氣', emoji: '😮‍💨', bg: '#CCFBF1', accent: '#0D9488' },
-      { id: 'curious', key: 'curious', label: 'curious 好奇', emoji: '🧐', bg: '#FEF08A', accent: '#CA8A04' },
-      { id: 'shy', key: 'shy', label: 'shy 害羞', emoji: '☺️', bg: '#FCE7F3', accent: '#F472B6' },
-      { id: 'hurt', key: 'hurt', label: 'hurt 受傷', emoji: '😿', bg: '#DBEAFE', accent: '#2563EB' },
-      { id: 'bored', key: 'bored', label: 'bored 無聊', emoji: '🥱', bg: '#F3F4F6', accent: '#6B7280' }
+      { id: 's2_7', key: 'excited', label: 'excited 興奮', emoji: '🤩', bg: '#FEF08A', accent: '#CA8A04' },
+      { id: 's2_8', key: 'proud', label: 'proud 驕傲', emoji: '😎', bg: '#FDE68A', accent: '#D97706' },
+      { id: 's2_9', key: 'grateful', label: 'grateful 感激', emoji: '🥰', bg: '#FCE7F3', accent: '#EC4899' },
+      { id: 's2_10', key: 'hopeful', label: 'hopeful 充滿希望', emoji: '🌈', bg: '#E0F2FE', accent: '#0284C7' },
+      { id: 's2_11', key: 'content', label: 'content 滿足', emoji: '😊', bg: '#D1FAE5', accent: '#059669' },
+      { id: 's2_12', key: 'relieved', label: 'relieved 鬆一口氣', emoji: '😮‍💨', bg: '#CCFBF1', accent: '#0D9488' },
+      { id: 's2_13', key: 'curious', label: 'curious 好奇', emoji: '🧐', bg: '#E0E7FF', accent: '#4F46E5' },
+      { id: 's2_14', key: 'playful', label: 'playful 調皮', emoji: '😜', bg: '#FFEDD5', accent: '#EA580C' },
+      { id: 's2_15', key: 'frustrated', label: 'frustrated 挫折', emoji: '😤', bg: '#FECACA', accent: '#DC2626' },
+      { id: 's2_16', key: 'annoyed', label: 'annoyed 煩躁', emoji: '😒', bg: '#FED7AA', accent: '#C2410C' },
+      { id: 's2_17', key: 'jealous', label: 'jealous 嫉妒', emoji: '😒', bg: '#ECFCCB', accent: '#65A30D' },
+      { id: 's2_18', key: 'disappointed', label: 'disappointed 失望', emoji: '😞', bg: '#E2E8F0', accent: '#475569' },
+      { id: 's2_19', key: 'lonely', label: 'lonely 孤單', emoji: '🥺', bg: '#DBEAFE', accent: '#2563EB' },
+      { id: 's2_20', key: 'hurt', label: 'hurt 受傷委屈', emoji: '💔', bg: '#FFE4E6', accent: '#E11D48' },
+      { id: 's2_21', key: 'guilty', label: 'guilty 內疚', emoji: '😓', bg: '#F1F5F9', accent: '#64748B' },
+      { id: 's2_22', key: 'ashamed', label: 'ashamed 羞愧', emoji: '😳', bg: '#FCE7F3', accent: '#DB2777' },
+      { id: 's2_23', key: 'embarrassed', label: 'embarrassed 尷尬', emoji: '😅', bg: '#FFEDD5', accent: '#F97316' },
+      { id: 's2_24', key: 'anxious', label: 'anxious 焦慮', emoji: '😰', bg: '#EDE9FE', accent: '#7C3AED' },
+      { id: 's2_25', key: 'nervous', label: 'nervous 緊張', emoji: '😬', bg: '#F3E8FF', accent: '#9333EA' },
+      { id: 's2_26', key: 'worried', label: 'worried 擔心', emoji: '😟', bg: '#E0E7FF', accent: '#4338CA' },
+      { id: 's2_27', key: 'overwhelmed', label: 'overwhelmed 喘不過氣', emoji: '🤯', bg: '#FEE2E2', accent: '#B91C1C' },
+      { id: 's2_28', key: 'confused', label: 'confused 困惑', emoji: '😕', bg: '#FEF3C7', accent: '#B45309' },
+      { id: 's2_29', key: 'shy', label: 'shy 害羞', emoji: '🤭', bg: '#FCE7F3', accent: '#F472B6' },
+      { id: 's2_30', key: 'bored', label: 'bored 無聊', emoji: '🥱', bg: '#F1F5F9', accent: '#94A3B8' },
+      { id: 's2_31', key: 'tired', label: 'tired 疲憊', emoji: '😴', bg: '#E2E8F0', accent: '#334155' },
+      { id: 's2_32', key: 'shocked', label: 'shocked 震驚', emoji: '😱', bg: '#FAE8FF', accent: '#C026D3' }
     ];
 
-    // 第三階預設 12 張深層/混合情緒（供進階探索或完全自訂照片組）
+    // 第三階預設 12 張深層自訂牌卡
     const STAGE3_DEFAULTS = [
-      { id: 'bittersweet', key: 'bittersweet', label: 'bittersweet 百感交集', emoji: '🥲', bg: '#FAE8FF', accent: '#A855F7' },
-      { id: 'self_doubt', key: 'self_doubt', label: 'self-doubt 自我懷疑', emoji: '🤔', bg: '#E2E8F0', accent: '#475569' },
-      { id: 'epiphany', key: 'epiphany', label: 'epiphany 豁然開朗', emoji: '💡', bg: '#FEF3C7', accent: '#F59E0B' },
-      { id: 'vulnerable', key: 'vulnerable', label: 'vulnerable 脆弱', emoji: '🫧', bg: '#E0F2FE', accent: '#0EA5E9' },
-      { id: 'acceptance', key: 'acceptance', label: 'acceptance 平靜接納', emoji: '🌿', bg: '#DCFCE7', accent: '#10B981' },
-      { id: 'longing', key: 'longing', label: 'longing 渴望', emoji: '🌠', bg: '#E0E7FF', accent: '#6366F1' },
-      { id: 'ambivalence', key: 'ambivalence', label: 'ambivalence 矛盾', emoji: '⚖️', bg: '#F3E8FF', accent: '#8B5CF6' },
-      { id: 'inspired', key: 'inspired', label: 'inspired 振奮', emoji: '🔥', bg: '#FFEDD5', accent: '#F97316' },
-      { id: 'nostalgia', key: 'nostalgia', label: 'nostalgia 懷舊', emoji: '🥹', bg: '#FAE8FF', accent: '#C026D3' },
-      { id: 'letting_go', key: 'letting_go', label: 'letting go 釋懷', emoji: '🍃', bg: '#CCFBF1', accent: '#14B8A6' },
-      { id: 'determined', key: 'determined', label: 'determined 堅定', emoji: '💪', bg: '#FEF9C3', accent: '#CA8A04' },
-      { id: 'belonging', key: 'belonging', label: 'belonging 歸屬感', emoji: '🏡', bg: '#FCE7F3', accent: '#EC4899' }
+      { id: 's3_1', key: 'vulnerable', label: 'vulnerable 脆弱', emoji: '🌱', bg: '#ECFDF5', accent: '#10B981' },
+      { id: 's3_2', key: 'insecure', label: 'insecure 沒安全感', emoji: '🛡️', bg: '#EEF2FF', accent: '#6366F1' },
+      { id: 's3_3', key: 'resentful', label: 'resentful 怨恨不平', emoji: '🔥', bg: '#FEF2F2', accent: '#DC2626' },
+      { id: 's3_4', key: 'helpless', label: 'helpless 無助', emoji: '🌧️', bg: '#EFF6FF', accent: '#2563EB' },
+      { id: 's3_5', key: 'nostalgic', label: 'nostalgic 懷念', emoji: '🍂', bg: '#FFFBEB', accent: '#D97706' },
+      { id: 's3_6', key: 'empathetic', label: 'empathetic 同理心', emoji: '🤝', bg: '#FDF2F8', accent: '#DB2777' },
+      { id: 's3_7', key: 'inspired', label: 'inspired 受啟發', emoji: '💡', bg: '#FEFCE8', accent: '#CA8A04' },
+      { id: 's3_8', key: 'determined', label: 'determined 堅定', emoji: '⛰️', bg: '#F0FDFA', accent: '#0D9488' },
+      { id: 's3_9', key: 'accepted', label: 'accepted 被接納', emoji: '🫂', bg: '#F5F3FF', accent: '#7C3AED' },
+      { id: 's3_10', key: 'peaceful', label: 'peaceful 寧靜祥和', emoji: '🕊️', bg: '#F0F9FF', accent: '#0284C7' },
+      { id: 's3_11', key: 'courageous', label: 'courageous 勇敢', emoji: '🦁', bg: '#FFF7ED', accent: '#EA580C' },
+      { id: 's3_12', key: 'authentic', label: 'authentic 真實自我', emoji: '✨', bg: '#FAF5FF', accent: '#9333EA' }
     ];
 
-    /**
-     * 透過 SVG Data URI 產生高質感預設情緒插畫卡片（無需外部圖檔即可清晰呈現）
-     */
+    // 產生預設情緒插畫圖片 (SVG Data URL)
     function generateDefaultCardImage(item) {
       const svg = `
         <svg xmlns="http://www.w3.org/2000/svg" width="400" height="400" viewBox="0 0 400 400">
           <defs>
-            <radialGradient id="g" cx="50%" cy="45%" r="55%">
+            <radialGradient id="g" cx="50%" cy="42%" r="55%">
               <stop offset="0%" stop-color="#ffffff" stop-opacity="0.85"/>
               <stop offset="100%" stop-color="${item.bg}" stop-opacity="1"/>
             </radialGradient>
           </defs>
-          <rect width="400" height="400" fill="${item.bg}"/>
-          <circle cx="200" cy="185" r="130" fill="url(#g)" stroke="${item.accent}" stroke-width="4" stroke-opacity="0.25"/>
+          <rect width="400" height="400" fill="url(#g)"/>
+          <circle cx="200" cy="185" r="115" fill="#ffffff" fill-opacity="0.65" stroke="${item.accent}" stroke-width="4" stroke-opacity="0.25"/>
           <text x="200" y="218" font-size="135" text-anchor="middle" dominant-baseline="middle">${item.emoji}</text>
         </svg>
       `.trim();
@@ -489,532 +492,395 @@
     }
 
     // --------------------------------------------------------------------------
-    // 2. 應用程式狀態管理 (State & LocalStorage Persistence)
+    // 2. 應用程式狀態與 LocalStorage 持久化管理
     // --------------------------------------------------------------------------
-    const STORAGE_KEY = 'emotion_horizontal_wheel_v2';
+    const STORAGE_KEY = 'emotion_spin_wheel_v2_state';
 
     const DEFAULT_PARAMS = {
-      duration: 3.5,       // 秒
-      steps: 28,           // 總滑動張數
-      easing: 'cubicOut',  // 減速曲線
-      size: 300,           // 視窗基準寬度 (px)
-      shape: 'portrait',   // 預設 3:4 直向牌卡框 (最適合常見雙語情緒圖卡)
-      bgColor: '#f8fafc',  // 頁面背景
-      showLabel: true,     // 顯示文字標籤
-      noRepeat: false,     // 不重複抽籤
-      motionBlur: true,    // 滑動動態模糊
-      soundEnabled: true   // 音效開關
+      duration: 3.5,
+      steps: 28,
+      easing: 'cubicOut',
+      size: 300,
+      shape: 'square',
+      bgColor: '#f8fafc',
+      showLabel: true,
+      noRepeat: false,
+      motionBlur: true,
+      soundEnabled: true
     };
 
     let appState = {
       currentStage: 1,
       params: { ...DEFAULT_PARAMS },
-      // 第一階 6 張
-      stage1Cards: STAGE1_DEFAULTS.map(item => ({
-        id: item.id,
-        key: item.key,
-        label: item.label,
-        image: generateDefaultCardImage(item),
-        isCustom: false
-      })),
-      // 第二階額外 26 張（渲染時會與 stage1Cards 自動合併成 32 張！）
-      stage2ExtraCards: STAGE2_EXTRA_DEFAULTS.map(item => ({
-        id: item.id,
-        key: item.key,
-        label: item.label,
-        image: generateDefaultCardImage(item),
-        isCustom: false
-      })),
-      // 第三階 12 張
-      stage3Cards: STAGE3_DEFAULTS.map(item => ({
-        id: item.id,
-        key: item.key,
-        label: item.label,
-        image: generateDefaultCardImage(item),
-        isCustom: false
-      })),
-      // 不重複模式已抽中的索引紀錄 (依階段分開)
+      stage1Cards: [],
+      stage2ExtraCards: [],
+      stage3Cards: [],
       drawnIndices: { 1: [], 2: [], 3: [] }
     };
 
-    // 轉盤動畫執行期狀態
+    // 動畫執行期暫存狀態
     let runtime = {
       isSpinning: false,
-      virtualIndex: 0,       // 連續浮點數索引，整數部分代表目前中央卡片，小數部分代表水平偏移比例 (-0.5 ~ +0.5)
-      replacingIndex: null   // 目前正在單張替換的卡片位置
+      currentIndex: 0,
+      virtualPosition: 0,
+      animationFrameId: null,
+      audioCtx: null,
+      replacingIndex: null
     };
 
-    // --------------------------------------------------------------------------
-    // 3. Web Audio API 合成轉盤音效 (免外部音檔)
-    // --------------------------------------------------------------------------
-    let audioCtx = null;
-
-    function ensureAudioContext() {
-      if (!audioCtx) {
-        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-        if (AudioContextClass) {
-          audioCtx = new AudioContextClass();
-        }
-      }
-      if (audioCtx && audioCtx.state === 'suspended') {
-        audioCtx.resume();
-      }
-    }
-
-    /**
-     * 轉盤每經過一張卡片時的機械撥片聲響
-     */
-    function playTickSound(progress = 0) {
-      if (!appState.params.soundEnabled) return;
-      try {
-        ensureAudioContext();
-        if (!audioCtx) return;
-
-        const now = audioCtx.currentTime;
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-
-        // 隨著減速，音調略微降低增加真實物理慣性感
-        const freq = 620 - progress * 220;
-        osc.type = 'triangle';
-        osc.frequency.setValueAtTime(freq, now);
-        osc.frequency.exponentialRampToValueAtTime(140, now + 0.035);
-
-        gain.gain.setValueAtTime(0.08, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.035);
-
-        osc.connect(gain);
-        gain.connect(audioCtx.destination);
-
-        osc.start(now);
-        osc.stop(now + 0.04);
-      } catch (e) {
-        // 忽略瀏覽器未互動前的音效限制
-      }
-    }
-
-    /**
-     * 轉盤停下定格時的柔和和弦提示音
-     */
-    function playWinChime() {
-      if (!appState.params.soundEnabled) return;
-      try {
-        ensureAudioContext();
-        if (!audioCtx) return;
-
-        const notes = [523.25, 659.25, 783.99, 1046.50]; // C5, E5, G5, C6
-        notes.forEach((freq, idx) => {
-          const now = audioCtx.currentTime + idx * 0.075;
-          const osc = audioCtx.createOscillator();
-          const gain = audioCtx.createGain();
-
-          osc.type = 'sine';
-          osc.frequency.setValueAtTime(freq, now);
-
-          gain.gain.setValueAtTime(0.001, now);
-          gain.gain.linearRampToValueAtTime(0.14, now + 0.02);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
-
-          osc.connect(gain);
-          gain.connect(audioCtx.destination);
-
-          osc.start(now);
-          osc.stop(now + 0.48);
-        });
-      } catch (e) {
-        // 忽略音效異常
-      }
-    }
-
-    // --------------------------------------------------------------------------
-    // 4. 工具函式：Toast 提示、圖片壓縮、階段牌組取得、LocalStorage 存取
-    // --------------------------------------------------------------------------
-    function showToast(message, type = 'info') {
-      const container = document.getElementById('toast-container');
-      const toast = document.createElement('div');
-      const colors = {
-        info: 'bg-slate-800 text-white',
-        success: 'bg-emerald-600 text-white',
-        warning: 'bg-amber-600 text-white',
-        error: 'bg-rose-600 text-white'
-      };
-      toast.className = `pointer-events-auto px-4 py-2.5 rounded-2xl shadow-lg text-xs sm:text-sm font-medium transition-all duration-300 transform translate-y-0 opacity-100 ${colors[type] || colors.info}`;
-      toast.textContent = message;
-      container.appendChild(toast);
-
-      setTimeout(() => {
-        toast.classList.add('opacity-0', '-translate-y-2');
-        setTimeout(() => toast.remove(), 300);
-      }, 2800);
-    }
-
-    /**
-     * 取得指定階段的完整卡片陣列
-     * 第二階會自動將「第一階 (6張)」置於最前面，加上第二階額外牌組（共 32 張）
-     */
-    function getStageCards(stage = appState.currentStage) {
-      if (stage === 1) {
-        return appState.stage1Cards;
-      }
-      if (stage === 2) {
-        return [...appState.stage1Cards, ...appState.stage2ExtraCards];
-      }
-      return appState.stage3Cards;
-    }
-
-    /**
-     * 儲存狀態至 LocalStorage (具備容量防呆)
-     */
-    function saveStateToStorage() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
-      } catch (err) {
-        showToast('瀏覽器儲存空間已滿，建議使用「匯出圖庫設定檔」保存您的照片！', 'warning');
-      }
+    function initDefaultCards() {
+      appState.stage1Cards = STAGE1_DEFAULTS.map(item => ({
+        id: item.id, key: item.key, label: item.label, image: generateDefaultCardImage(item), isCustom: false
+      }));
+      appState.stage2ExtraCards = STAGE2_EXTRA_DEFAULTS.map(item => ({
+        id: item.id, key: item.key, label: item.label, image: generateDefaultCardImage(item), isCustom: false
+      }));
+      appState.stage3Cards = STAGE3_DEFAULTS.map(item => ({
+        id: item.id, key: item.key, label: item.label, image: generateDefaultCardImage(item), isCustom: false
+      }));
     }
 
     function loadStateFromStorage() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return;
+        if (!raw) {
+          initDefaultCards();
+          return;
+        }
         const parsed = JSON.parse(raw);
-        if (parsed && parsed.params) {
-          appState.params = { ...DEFAULT_PARAMS, ...parsed.params };
-        }
-        if (Array.isArray(parsed.stage1Cards) && parsed.stage1Cards.length > 0) {
-          appState.stage1Cards = parsed.stage1Cards;
-        }
-        if (Array.isArray(parsed.stage2ExtraCards)) {
-          appState.stage2ExtraCards = parsed.stage2ExtraCards;
-        }
-        if (Array.isArray(parsed.stage3Cards) && parsed.stage3Cards.length > 0) {
-          appState.stage3Cards = parsed.stage3Cards;
-        }
-        if (parsed.currentStage && [1, 2, 3].includes(parsed.currentStage)) {
-          appState.currentStage = parsed.currentStage;
-        }
+        appState.currentStage = parsed.currentStage || 1;
+        appState.params = { ...DEFAULT_PARAMS, ...(parsed.params || {}) };
+        appState.stage1Cards = Array.isArray(parsed.stage1Cards) && parsed.stage1Cards.length > 0
+          ? parsed.stage1Cards
+          : STAGE1_DEFAULTS.map(i => ({ id: i.id, key: i.key, label: i.label, image: generateDefaultCardImage(i), isCustom: false }));
+        appState.stage2ExtraCards = Array.isArray(parsed.stage2ExtraCards) && parsed.stage2ExtraCards.length > 0
+          ? parsed.stage2ExtraCards
+          : STAGE2_EXTRA_DEFAULTS.map(i => ({ id: i.id, key: i.key, label: i.label, image: generateDefaultCardImage(i), isCustom: false }));
+        appState.stage3Cards = Array.isArray(parsed.stage3Cards) && parsed.stage3Cards.length > 0
+          ? parsed.stage3Cards
+          : STAGE3_DEFAULTS.map(i => ({ id: i.id, key: i.key, label: i.label, image: generateDefaultCardImage(i), isCustom: false }));
+        appState.drawnIndices = parsed.drawnIndices || { 1: [], 2: [], 3: [] };
       } catch (e) {
-        console.warn('讀取儲存設定失敗，使用預設值', e);
+        console.warn('讀取本機設定失敗，載入預設值', e);
+        initDefaultCards();
       }
     }
 
-    /**
-     * 將使用者上傳的圖片壓縮並縮放至最大 600px，兼顧畫質與 LocalStorage 容量
-     */
-    function compressImageFile(file, maxDimension = 600, quality = 0.84) {
-      return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = (event) => {
-          const img = new Image();
-          img.onload = () => {
-            let { width, height } = img;
-            if (width > maxDimension || height > maxDimension) {
-              if (width > height) {
-                height = Math.round((height * maxDimension) / width);
-                width = maxDimension;
-              } else {
-                width = Math.round((width * maxDimension) / height);
-                height = maxDimension;
-              }
-            }
-            const canvas = document.createElement('canvas');
-            canvas.width = width;
-            canvas.height = height;
-            const ctx = canvas.getContext('2d');
-            ctx.drawImage(img, 0, 0, width, height);
-            resolve(canvas.toDataURL('image/jpeg', quality));
-          };
-          img.onerror = reject;
-          img.src = event.target.result;
-        };
-        reader.onerror = reject;
-        reader.readAsDataURL(file);
-      });
+    function saveStateToStorage() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (e) {
+        showToast('瀏覽器儲存空間已滿，建議減少高解析度圖片數量', 'error');
+      }
+    }
+
+    // 取得指定階段的完整卡片陣列 (第二階自動包含第一階 + 擴充卡片)
+    function getStageCards(stage = appState.currentStage) {
+      if (stage === 1) return appState.stage1Cards;
+      if (stage === 2) return [...appState.stage1Cards, ...appState.stage2ExtraCards];
+      return appState.stage3Cards;
     }
 
     // --------------------------------------------------------------------------
-    // 5. 水平圖片輪轉核心渲染引擎 (一次只呈現一張主圖，平行無縫滑動)
+    // 3. Web Audio API 機械棘輪音效合成 (免外部音檔)
+    // --------------------------------------------------------------------------
+    function playTickSound(intensity = 0.5) {
+      if (!appState.params.soundEnabled) return;
+      try {
+        if (!runtime.audioCtx) {
+          const AudioContext = window.AudioContext || window.webkitAudioContext;
+          runtime.audioCtx = new AudioContext();
+        }
+        if (runtime.audioCtx.state === 'suspended') {
+          runtime.audioCtx.resume();
+        }
+        const ctx = runtime.audioCtx;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(520 + intensity * 260, ctx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(160, ctx.currentTime + 0.045);
+
+        gain.gain.setValueAtTime(0.14, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.045);
+
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.05);
+      } catch (e) {
+        // 忽略自動播放政策限制
+      }
+    }
+
+    function playWinChime() {
+      if (!appState.params.soundEnabled) return;
+      try {
+        if (!runtime.audioCtx) {
+          const AudioContext = window.AudioContext || window.webkitAudioContext;
+          runtime.audioCtx = new AudioContext();
+        }
+        const ctx = runtime.audioCtx;
+        const notes = [523.25, 659.25, 783.99, 1046.5];
+        notes.forEach((freq, idx) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          const startTime = ctx.currentTime + idx * 0.08;
+          osc.frequency.setValueAtTime(freq, startTime);
+          gain.gain.setValueAtTime(0.15, startTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, startTime + 0.32);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(startTime);
+          osc.stop(startTime + 0.34);
+        });
+      } catch (e) {}
+    }
+
+    // --------------------------------------------------------------------------
+    // 4. 水平單張聚焦輪轉渲染引擎 (Horizontal Carousel Mask Renderer)
     // --------------------------------------------------------------------------
     function getViewportDimensions() {
       const base = Number(appState.params.size) || 300;
       const shape = appState.params.shape;
-      if (shape === 'landscape') {
-        return { width: Math.round(base * 1.25), height: Math.round(base * 0.94), radius: '26px' };
-      }
-      if (shape === 'portrait') {
-        return { width: Math.round(base * 0.85), height: Math.round(base * 1.13), radius: '26px' };
-      }
-      if (shape === 'circle') {
-        return { width: base, height: base, radius: '9999px' };
-      }
+      if (shape === 'landscape') return { width: Math.round(base * 1.25), height: Math.round(base * 0.94), radius: '26px' };
+      if (shape === 'portrait') return { width: Math.round(base * 0.85), height: Math.round(base * 1.13), radius: '26px' };
+      if (shape === 'circle') return { width: base, height: base, radius: '9999px' };
       return { width: base, height: base, radius: '28px' };
     }
 
     function applyVisualParams() {
       const viewport = document.getElementById('spinner-viewport');
-      const dims = getViewportDimensions();
-      viewport.style.width = `${dims.width}px`;
-      viewport.style.height = `${dims.height}px`;
-      viewport.style.borderRadius = dims.radius;
+      const dim = getViewportDimensions();
+      viewport.style.width = `${dim.width}px`;
+      viewport.style.height = `${dim.height}px`;
+      viewport.style.borderRadius = dim.radius;
 
-      // 背景顏色設定
+      // 背景色套用
       const bg = appState.params.bgColor;
-      if (bg === 'transparent') {
-        document.body.style.backgroundColor = 'transparent';
+      document.body.style.backgroundColor = bg === 'transparent' ? 'transparent' : bg;
+      if (bg === '#0f172a') {
+        document.body.classList.add('text-slate-100');
       } else {
-        document.body.style.backgroundColor = bg;
+        document.body.classList.remove('text-slate-100');
       }
 
-      // 音效圖示狀態
+      // 音效按鈕外觀
       document.getElementById('sound-icon').textContent = appState.params.soundEnabled ? '🔊' : '🔇';
-      document.getElementById('sound-label').textContent = appState.params.soundEnabled ? '音效開啟' : '已靜音';
+      document.getElementById('sound-label').textContent = appState.params.soundEnabled ? '音效開啟' : '靜音中';
 
-      // 不重複模式提示列
-      const noRepeatEl = document.getElementById('no-repeat-status');
+      // 不重複模式狀態列
+      const noRepeatBar = document.getElementById('no-repeat-status');
       if (appState.params.noRepeat) {
-        noRepeatEl.classList.remove('hidden');
+        noRepeatBar.classList.remove('hidden');
         updateNoRepeatCounter();
       } else {
-        noRepeatEl.classList.add('hidden');
+        noRepeatBar.classList.add('hidden');
       }
 
-      renderCarouselAt(runtime.virtualIndex, 0);
+      renderCarouselAtPosition(runtime.virtualPosition, 0);
+      requestAnimationFrame(autoFitEmbedViewport);
     }
 
-    /**
-     * 根據連續浮點數 virtualIndex 渲染水平軌道上的卡片
-     * 視窗寬度 = 1 張卡片寬度，因此畫面正中央一次只完整呈現一張圖片；
-     * 當水平平行滑動時，前一張向左滑出、下一張從右側無縫平行滑入！
-     */
-    function renderCarouselAt(virtualIndex, instantSpeed = 0) {
-      const track = document.getElementById('carousel-track');
+    // 核心水平軌道繪製：根據連續浮點位置 pos (例如 3.42) 渲染當前與相鄰卡片
+    function renderCarouselAtPosition(pos, velocity = 0) {
       const cards = getStageCards();
-      const total = cards.length;
-      if (total === 0) return;
+      const track = document.getElementById('carousel-track');
+      const dim = getViewportDimensions();
 
-      const dims = getViewportDimensions();
-      const cardWidth = dims.width;
+      if (!cards || cards.length === 0) {
+        track.innerHTML = `<div class="w-full h-full flex items-center justify-center text-sm text-slate-400 p-4 text-center">目前無圖片，請先上傳照片</div>`;
+        return;
+      }
 
-      // 計算基準整數索引與小數偏移 (-0.5 ~ +0.5)
-      const baseInt = Math.round(virtualIndex);
-      const frac = virtualIndex - baseInt; // 例如 +0.2 表示正往下一張滑動中
+      const len = cards.length;
+      const baseIndex = Math.floor(pos);
+      const fraction = pos - baseIndex; // 0 ~ 0.999
+      const showLabel = appState.params.showLabel;
 
-      // 動態模糊強度 (僅在高速滑動且開啟特效時生效)
-      const blurPx = (appState.params.motionBlur && instantSpeed > 2)
-        ? Math.min(6, (instantSpeed - 2) * 0.35).toFixed(1)
+      // 動態模糊程度
+      const blurPx = (appState.params.motionBlur && velocity > 0.25)
+        ? Math.min(8, (velocity - 0.25) * 6).toFixed(1)
         : 0;
 
-      // 僅渲染 [-1, 0, +1] 三張相鄰卡片，效能極佳且過渡完全無縫
-      const offsets = [-1, 0, 1];
+      track.style.filter = blurPx > 0 ? `blur(${blurPx}px)` : 'none';
+
+      // 渲染兩張相鄰卡片即可實現絲滑平行接軌 (左滑過渡)
       let html = '';
-
-      offsets.forEach(offset => {
-        const rawIdx = baseInt + offset;
-        const normalizedIdx = ((rawIdx % total) + total) % total;
-        const card = cards[normalizedIdx];
-
-        // 計算卡片相對於視窗中心的水平位移 (px)
-        const translateX = (offset - frac) * cardWidth;
-        // 距離中心越近縮放越接近 1，稍微偏離中心時略微縮小增加立體滾動感
-        const distFromCenter = Math.abs(offset - frac);
-        const scale = Math.max(0.88, 1 - distFromCenter * 0.1);
-
-        const showLabel = appState.params.showLabel;
-        const isCircle = appState.params.shape === 'circle';
+      for (let offset = 0; offset <= 1; offset++) {
+        const cardIdx = ((baseIndex + offset) % len + len) % len;
+        const card = cards[cardIdx];
+        const translateX = (offset - fraction) * dim.width;
 
         html += `
-          <div class="absolute top-0 left-0 w-full h-full flex flex-col items-center justify-center bg-white select-none"
-               style="transform: translate3d(${translateX.toFixed(2)}px, 0, 0) scale(${scale.toFixed(3)}); filter: blur(${blurPx}px);">
+          <div class="absolute top-0 left-0 flex flex-col items-center justify-center bg-white overflow-hidden"
+               style="width: ${dim.width}px; height: ${dim.height}px; transform: translate3d(${translateX}px, 0, 0);">
             <img src="${card.image}" alt="${card.label}"
-                 class="w-full h-full object-cover pointer-events-none" />
+                 class="w-full h-full object-cover pointer-events-none select-none" />
             ${showLabel ? `
-              <div class="absolute ${isCircle ? 'bottom-5 px-4 py-1 text-xs sm:text-sm' : 'bottom-3 inset-x-3 px-3 py-1.5 text-sm sm:text-base'} rounded-2xl bg-slate-900/75 backdrop-blur-md text-white font-bold text-center shadow-md truncate">
-                ${card.label}
+              <div class="absolute bottom-3 left-1/2 -translate-x-1/2 max-w-[88%] px-3.5 py-1 rounded-full bg-slate-900/75 backdrop-blur-xs text-white text-xs sm:text-sm font-bold tracking-wide truncate shadow-md">
+                ${escapeHtml(card.label)}
               </div>
             ` : ''}
           </div>
         `;
-      });
-
+      }
       track.innerHTML = html;
     }
 
     // --------------------------------------------------------------------------
-    // 6. 減速曲線與旋轉動畫控制
+    // 5. 轉盤啟動與物理減速動畫演算法
     // --------------------------------------------------------------------------
     const EASING_FUNCTIONS = {
       cubicOut: (t) => 1 - Math.pow(1 - t, 3),
       expoOut: (t) => (t === 1 ? 1 : 1 - Math.pow(2, -10 * t)),
       backOut: (t) => {
-        const c1 = 1.45;
+        const c1 = 1.35;
         const c3 = c1 + 1;
         return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2);
       },
       linearOut: (t) => 1 - Math.pow(1 - t, 1.8)
     };
 
-    function updateNoRepeatCounter() {
-      const total = getStageCards().length;
-      const drawn = appState.drawnIndices[appState.currentStage] || [];
-      const remaining = Math.max(0, total - drawn.length);
-      document.getElementById('remaining-count').textContent = remaining;
-      document.getElementById('total-count').textContent = total;
+    function pickTargetIndex(cards) {
+      const len = cards.length;
+      if (!appState.params.noRepeat) {
+        return Math.floor(Math.random() * len);
+      }
+
+      const stage = appState.currentStage;
+      let drawn = appState.drawnIndices[stage] || [];
+      let available = [];
+      for (let i = 0; i < len; i++) {
+        if (!drawn.includes(i)) available.push(i);
+      }
+
+      if (available.length === 0) {
+        // 全部抽完一輪，自動重置
+        appState.drawnIndices[stage] = [];
+        drawn = [];
+        for (let i = 0; i < len; i++) available.push(i);
+        showToast('本階段所有情緒卡皆已抽過一輪，已自動重新洗牌！', 'info');
+      }
+
+      const chosen = available[Math.floor(Math.random() * available.length)];
+      appState.drawnIndices[stage].push(chosen);
+      saveStateToStorage();
+      updateNoRepeatCounter();
+      return chosen;
     }
 
     function startSpin() {
       if (runtime.isSpinning) return;
-
       const cards = getStageCards();
-      const total = cards.length;
-      if (total < 2) {
-        showToast('請至少保留 2 張圖片才能進行旋轉！', 'warning');
+      if (!cards || cards.length < 2) {
+        showToast('至少需要 2 張圖片才能進行輪轉喔！', 'error');
         return;
       }
 
-      // 決定目標中獎卡片索引
-      let candidateIndices = Array.from({ length: total }, (_, i) => i);
+      runtime.isSpinning = true;
+      const viewport = document.getElementById('spinner-viewport');
+      const spinBtn = document.getElementById('btn-spin');
+      const spinBtnText = document.getElementById('spin-btn-text');
+      const banner = document.getElementById('result-banner');
 
-      if (appState.params.noRepeat) {
-        const drawn = appState.drawnIndices[appState.currentStage] || [];
-        const available = candidateIndices.filter(i => !drawn.includes(i));
-        if (available.length === 0) {
-          showToast('本輪所有圖片皆已抽過！已為您自動重置紀錄並開始新一輪。', 'info');
-          appState.drawnIndices[appState.currentStage] = [];
-        } else {
-          candidateIndices = available;
-        }
-      }
+      viewport.classList.remove('winner-glow');
+      spinBtn.disabled = true;
+      spinBtnText.textContent = '平行輪轉中...';
+      banner.textContent = '🎲 正在抽取情緒卡...';
+      banner.className = 'px-5 py-1.5 rounded-full bg-indigo-50 border border-indigo-200 shadow-sm text-sm sm:text-base font-bold text-indigo-700 transition-all';
 
-      const targetCardIndex = candidateIndices[Math.floor(Math.random() * candidateIndices.length)];
+      const len = cards.length;
+      const startPos = runtime.currentIndex;
+      const targetIndex = pickTargetIndex(cards);
 
-      // 計算需要前進的總格數，確保至少滑過 params.steps 張圖片並精準停在 targetCardIndex
-      const currentRounded = Math.round(runtime.virtualIndex);
-      const currentMod = ((currentRounded % total) + total) % total;
-      let deltaToTarget = targetCardIndex - currentMod;
-      if (deltaToTarget <= 0) deltaToTarget += total;
-
+      // 計算需要滾動的總張數，確保最後精準停在 targetIndex
       const minSteps = Number(appState.params.steps) || 28;
-      const extraCycles = Math.ceil(minSteps / total) * total;
-      const totalTravelSteps = extraCycles + deltaToTarget;
+      const currentMod = ((startPos % len) + len) % len;
+      let deltaToTarget = (targetIndex - currentMod + len) % len;
+      if (deltaToTarget === 0) deltaToTarget = len;
 
-      const startVirtual = runtime.virtualIndex;
-      const endVirtual = currentRounded + totalTravelSteps;
+      const fullCycles = Math.max(1, Math.floor(minSteps / len));
+      const totalSteps = fullCycles * len + deltaToTarget;
+      const endPos = startPos + totalSteps;
+
       const durationMs = (Number(appState.params.duration) || 3.5) * 1000;
       const easingFn = EASING_FUNCTIONS[appState.params.easing] || EASING_FUNCTIONS.cubicOut;
 
-      // UI 進入旋轉狀態
-      runtime.isSpinning = true;
-      const btnSpin = document.getElementById('btn-spin');
-      const viewport = document.getElementById('spinner-viewport');
-      const banner = document.getElementById('result-banner');
-
-      btnSpin.disabled = true;
-      document.getElementById('spin-btn-text').textContent = '平行輪轉中...';
-      document.getElementById('spin-btn-icon').classList.add('animate-spin');
-      viewport.classList.remove('winner-glow');
-      banner.textContent = '正在切換情緒卡片...';
-      banner.className = 'px-5 py-1.5 rounded-full bg-indigo-50 border border-indigo-200 text-sm sm:text-base font-bold text-indigo-700 transition-all';
-
       let startTime = null;
-      let lastTickInt = Math.round(startVirtual);
-      let prevVirtual = startVirtual;
+      let lastTickInt = Math.floor(startPos);
+      let lastFramePos = startPos;
 
-      function stepFrame(timestamp) {
-        if (!startTime) startTime = timestamp;
-        const elapsed = timestamp - startTime;
-        const rawProgress = Math.min(1, elapsed / durationMs);
-        const easedProgress = easingFn(rawProgress);
+      function animate(now) {
+        if (!startTime) startTime = now;
+        const elapsed = now - startTime;
+        const progress = Math.min(1, elapsed / durationMs);
+        const eased = easingFn(progress);
 
-        const currentVirtual = startVirtual + (endVirtual - startVirtual) * easedProgress;
-        const instantSpeed = Math.abs(currentVirtual - prevVirtual) * 60; // 估算每秒經過張數
-        prevVirtual = currentVirtual;
-        runtime.virtualIndex = currentVirtual;
+        const currentPos = startPos + (endPos - startPos) * eased;
+        const velocity = Math.abs(currentPos - lastFramePos);
+        lastFramePos = currentPos;
 
-        // 每跨過一張圖片邊界就觸發清脆聲響
-        const currentInt = Math.round(currentVirtual);
+        // 每跨過一張圖片邊界發出清脆棘輪聲
+        const currentInt = Math.floor(currentPos);
         if (currentInt !== lastTickInt) {
-          playTickSound(rawProgress);
           lastTickInt = currentInt;
+          playTickSound(1 - progress);
         }
 
-        renderCarouselAt(currentVirtual, rawProgress < 0.92 ? instantSpeed : 0);
+        runtime.virtualPosition = currentPos;
+        renderCarouselAtPosition(currentPos, velocity);
 
-        if (rawProgress < 1) {
-          requestAnimationFrame(stepFrame);
+        if (progress < 1) {
+          runtime.animationFrameId = requestAnimationFrame(animate);
         } else {
-          // 動畫結束，精準鎖定最終張
-          runtime.virtualIndex = endVirtual;
-          renderCarouselAt(endVirtual, 0);
-          finishSpin(targetCardIndex);
+          // 動畫結束，精準鎖定目標位置
+          runtime.currentIndex = targetIndex;
+          runtime.virtualPosition = targetIndex;
+          runtime.isSpinning = false;
+          renderCarouselAtPosition(targetIndex, 0);
+
+          spinBtn.disabled = false;
+          spinBtnText.textContent = '再轉一次';
+          viewport.classList.add('winner-glow');
+
+          const winnerCard = cards[targetIndex];
+          banner.innerHTML = `✨ 抽中：<span class="text-indigo-600">${escapeHtml(winnerCard.label)}</span>`;
+          banner.className = 'px-6 py-2 rounded-full bg-white border-2 border-indigo-500 shadow-md text-base sm:text-lg font-black text-slate-800 scale-105 transition-all';
+          playWinChime();
+          requestAnimationFrame(autoFitEmbedViewport);
         }
       }
 
-      requestAnimationFrame(stepFrame);
-    }
-
-    function finishSpin(winnerIndex) {
-      runtime.isSpinning = false;
-      const cards = getStageCards();
-      const winnerCard = cards[winnerIndex];
-
-      // 記錄不重複抽籤
-      if (appState.params.noRepeat) {
-        if (!appState.drawnIndices[appState.currentStage]) {
-          appState.drawnIndices[appState.currentStage] = [];
-        }
-        if (!appState.drawnIndices[appState.currentStage].includes(winnerIndex)) {
-          appState.drawnIndices[appState.currentStage].push(winnerIndex);
-        }
-        updateNoRepeatCounter();
-      }
-
-      // 恢復按鈕與顯示中獎視覺回饋
-      const btnSpin = document.getElementById('btn-spin');
-      const viewport = document.getElementById('spinner-viewport');
-      const banner = document.getElementById('result-banner');
-
-      btnSpin.disabled = false;
-      document.getElementById('spin-btn-text').textContent = '再轉一次';
-      document.getElementById('spin-btn-icon').classList.remove('animate-spin');
-
-      viewport.classList.add('winner-glow');
-      banner.textContent = `抽中情緒：${winnerCard.label}`;
-      banner.className = 'px-6 py-2 rounded-full bg-gradient-to-r from-indigo-600 to-purple-600 text-white shadow-md text-sm sm:text-base font-bold transition-all scale-105';
-
-      playWinChime();
+      runtime.animationFrameId = requestAnimationFrame(animate);
     }
 
     // --------------------------------------------------------------------------
-    // 7. 階段切換與圖片庫編輯管理 UI
+    // 6. 三階段切換與卡片庫管理 (含一/二階自動同步與圖片壓縮)
     // --------------------------------------------------------------------------
-    function switchStage(newStage) {
-      if (runtime.isSpinning) {
-        showToast('轉盤正在旋轉中，請稍候再切換階段', 'warning');
-        return;
-      }
+    function switchStage(stageNum) {
+      if (runtime.isSpinning) return;
+      appState.currentStage = Number(stageNum);
+      runtime.currentIndex = 0;
+      runtime.virtualPosition = 0;
 
-      appState.currentStage = Number(newStage);
-      runtime.virtualIndex = 0;
-
-      // 更新分頁按鈕樣式
-      document.querySelectorAll('.stage-tab').forEach(tab => {
-        const st = Number(tab.dataset.stage);
-        const badge = tab.querySelector('span:last-child');
-        if (st === appState.currentStage) {
-          tab.className = 'stage-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center gap-1.5 bg-indigo-600 text-white shadow-sm';
+      // 更新頁籤樣式
+      document.querySelectorAll('.stage-tab').forEach(btn => {
+        const s = Number(btn.dataset.stage);
+        const badge = btn.querySelector('span:last-child');
+        if (s === appState.currentStage) {
+          btn.className = 'stage-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center gap-1.5 bg-indigo-600 text-white shadow-sm';
           badge.className = 'px-1.5 py-0.5 text-[11px] rounded-full bg-white/20 text-white';
         } else {
-          tab.className = 'stage-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center gap-1.5 text-slate-600 hover:bg-slate-100';
+          btn.className = 'stage-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center gap-1.5 text-slate-600 hover:bg-slate-100';
           badge.className = 'px-1.5 py-0.5 text-[11px] rounded-full bg-slate-200/80 text-slate-700';
         }
       });
 
-      // 重置橫幅
-      const viewport = document.getElementById('spinner-viewport');
-      viewport.classList.remove('winner-glow');
-      const banner = document.getElementById('result-banner');
-      banner.textContent = '點擊下方按鈕開始平行輪轉';
-      banner.className = 'px-5 py-1.5 rounded-full bg-white/90 border border-slate-200 shadow-sm text-sm sm:text-base font-bold text-slate-700 transition-all';
+      document.getElementById('spinner-viewport').classList.remove('winner-glow');
+      document.getElementById('result-banner').textContent = '點擊下方按鈕開始平行輪轉';
+      document.getElementById('result-banner').className = 'px-5 py-1.5 rounded-full bg-white/90 border border-slate-200 shadow-sm text-sm sm:text-base font-bold text-slate-700 transition-all';
 
       updateStageBadges();
       renderCardsManagerGrid();
@@ -1030,42 +896,55 @@
       document.getElementById('badge-stage-1').textContent = `${s1Count}張`;
       document.getElementById('badge-stage-2').textContent = `${s2Count}張`;
       document.getElementById('badge-stage-3').textContent = `${s3Count}張`;
-    }
 
-    function renderCardsManagerGrid() {
-      const stage = appState.currentStage;
-      const cards = getStageCards(stage);
-      const grid = document.getElementById('cards-grid');
       const titleEl = document.getElementById('stage-manager-title');
       const descEl = document.getElementById('stage-manager-desc');
-
-      if (stage === 1) {
-        titleEl.textContent = `第一階：基本情緒圖庫 (${cards.length} 張)`;
-        descEl.textContent = '包含 6 種最基本情緒。您替換的照片將自動同步繼承至「第二階」的前 6 張！';
-      } else if (stage === 2) {
-        titleEl.textContent = `第二階：複雜情緒圖庫 (${cards.length} 張，含第一階 ${appState.stage1Cards.length} 張)`;
-        descEl.textContent = `前 ${appState.stage1Cards.length} 張標有「繼承自第一階」，其餘為進階複雜情緒，皆可點擊替換照片。`;
+      if (appState.currentStage === 1) {
+        titleEl.textContent = `第一階：基本情緒圖庫 (${s1Count} 張)`;
+        descEl.textContent = '點擊任一卡片可單獨替換照片或修改名稱；第一階修改的照片會自動同步至第二階前 6 張。';
+      } else if (appState.currentStage === 2) {
+        titleEl.textContent = `第二階：複雜情緒圖庫 (${s2Count} 張)`;
+        descEl.textContent = `包含第一階的 ${s1Count} 張基本情緒 + ${appState.stage2ExtraCards.length} 張延伸複雜情緒，可直接批次上傳照片覆蓋。`;
       } else {
-        titleEl.textContent = `第三階：深層自訂圖庫 (${cards.length} 張)`;
-        descEl.textContent = '可自由上傳任何深層情緒、情境照片或自訂牌組。';
+        titleEl.textContent = `第三階：深層自訂圖庫 (${s3Count} 張)`;
+        descEl.textContent = '獨立的進階情緒/需求牌庫，可自由增減卡片數量或拖曳上傳專屬教學圖卡。';
       }
+    }
+
+    function updateNoRepeatCounter() {
+      const cards = getStageCards();
+      const drawn = appState.drawnIndices[appState.currentStage] || [];
+      const remaining = Math.max(0, cards.length - drawn.length);
+      document.getElementById('remaining-count').textContent = remaining;
+      document.getElementById('total-count').textContent = cards.length;
+    }
+
+    // 渲染右側圖片管理網格
+    function renderCardsManagerGrid() {
+      const grid = document.getElementById('cards-grid');
+      const cards = getStageCards();
+      const stage = appState.currentStage;
+      const s1Len = appState.stage1Cards.length;
 
       grid.innerHTML = cards.map((card, idx) => {
-        const isInheritedFromStage1 = (stage === 2 && idx < appState.stage1Cards.length);
+        const isInheritedFromS1 = (stage === 2 && idx < s1Len);
         return `
-          <div class="group relative rounded-2xl border ${isInheritedFromStage1 ? 'border-indigo-200 bg-indigo-50/30' : 'border-slate-200 bg-slate-50/50'} p-2 flex flex-col gap-1.5 transition hover:shadow-md hover:border-indigo-400">
-            <!-- 編號與繼承徽章 -->
+          <div class="group relative bg-slate-50 rounded-2xl border border-slate-200/90 p-2 flex flex-col gap-2 hover:border-indigo-400 transition">
+            <!-- 編號與同步標記 -->
             <div class="flex items-center justify-between text-[10px] font-bold text-slate-400 px-0.5">
               <span>#${idx + 1}</span>
-              ${isInheritedFromStage1
-                ? '<span class="px-1.5 py-0.2 rounded bg-indigo-100 text-indigo-700">第一階繼承</span>'
-                : (cards.length > 2 ? `<button type="button" data-delete-idx="${idx}" class="text-slate-400 hover:text-rose-500" title="刪除此卡片">✕</button>` : '')}
+              ${isInheritedFromS1
+                ? `<span class="px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-700">第一階同步</span>`
+                : (cards.length > 2
+                    ? `<button type="button" data-delete-idx="${idx}" class="text-slate-400 hover:text-rose-500 transition" title="刪除此張卡片">✕</button>`
+                    : `<span></span>`)
+              }
             </div>
 
             <!-- 圖片縮圖與點擊替換遮罩 -->
-            <div data-replace-idx="${idx}" class="relative aspect-square w-full rounded-xl overflow-hidden bg-white border border-slate-100 cursor-pointer">
-              <img src="${card.image}" alt="${card.label}" class="w-full h-full object-cover" />
-              <div class="absolute inset-0 bg-slate-900/55 opacity-0 group-hover:opacity-100 transition-opacity flex flex-col items-center justify-center text-white text-xs font-semibold gap-1">
+            <div data-replace-idx="${idx}" class="relative aspect-square w-full rounded-xl overflow-hidden bg-white border border-slate-200/60 cursor-pointer">
+              <img src="${card.image}" alt="${escapeHtml(card.label)}" class="w-full h-full object-cover" />
+              <div class="absolute inset-0 bg-slate-900/50 opacity-0 group-hover:opacity-100 transition-opacity flex flex-col items-center justify-center text-white text-xs font-semibold gap-1">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
                   <path stroke-linecap="round" stroke-linejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" />
@@ -1074,123 +953,185 @@
               </div>
             </div>
 
-            <!-- 可直接編輯的情緒名稱輸入框 -->
-            <input type="text" data-label-idx="${idx}" value="${card.label.replace(/"/g, '&quot;')}"
-              class="w-full text-center text-xs font-semibold text-slate-700 bg-white border border-slate-200/80 rounded-lg px-1.5 py-1 focus:outline-none focus:border-indigo-500" />
+            <!-- 情緒名稱快速編輯框 -->
+            <input type="text" value="${escapeHtml(card.label)}" data-label-idx="${idx}"
+              class="w-full px-2 py-1 rounded-lg bg-white border border-slate-200 text-xs font-semibold text-slate-700 text-center focus:outline-none focus:border-indigo-500" />
           </div>
         `;
       }).join('');
     }
 
-    /**
-     * 更新指定階段與索引的卡片資料 (自動處理第二階對第一階的同步映射)
-     */
+    // 更新指定階段與索引的卡片資料 (自動處理一、二階同步)
     function updateCardData(stage, index, updates) {
       if (stage === 1) {
-        Object.assign(appState.stage1Cards[index], updates);
+        if (appState.stage1Cards[index]) {
+          appState.stage1Cards[index] = { ...appState.stage1Cards[index], ...updates };
+        }
       } else if (stage === 2) {
         const s1Len = appState.stage1Cards.length;
         if (index < s1Len) {
-          Object.assign(appState.stage1Cards[index], updates);
+          appState.stage1Cards[index] = { ...appState.stage1Cards[index], ...updates };
         } else {
-          Object.assign(appState.stage2ExtraCards[index - s1Len], updates);
+          const extraIdx = index - s1Len;
+          if (appState.stage2ExtraCards[extraIdx]) {
+            appState.stage2ExtraCards[extraIdx] = { ...appState.stage2ExtraCards[extraIdx], ...updates };
+          }
         }
       } else {
-        Object.assign(appState.stage3Cards[index], updates);
+        if (appState.stage3Cards[index]) {
+          appState.stage3Cards[index] = { ...appState.stage3Cards[index], ...updates };
+        }
       }
+      renderCarouselAtPosition(runtime.virtualPosition, 0);
       saveStateToStorage();
-      renderCarouselAt(runtime.virtualIndex, 0);
     }
 
-    /**
-     * 批次處理多張上傳圖片：
-     * 優先以檔名（去除副檔名並轉小寫，如 happy.png -> happy）精準配對卡片的英文 key，
-     * 若檔名不在預設英文清單內，則依序填入尚未自訂的空格中。
-     */
+    // 圖片壓縮處理 (將上傳照片縮放至最大 640px 並轉為 JPEG/WebP，確保 32 張圖能輕鬆存進 LocalStorage)
+    function compressImageFile(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const img = new Image();
+          img.onload = () => {
+            const MAX_DIM = 640;
+            let w = img.width;
+            let h = img.height;
+            if (w > MAX_DIM || h > MAX_DIM) {
+              if (w > h) {
+                h = Math.round((h * MAX_DIM) / w);
+                w = MAX_DIM;
+              } else {
+                w = Math.round((w * MAX_DIM) / h);
+                h = MAX_DIM;
+              }
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, w, h);
+            resolve(canvas.toDataURL('image/jpeg', 0.84));
+          };
+          img.onerror = reject;
+          img.src = e.target.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    // 批次上傳多張照片並智慧配對或依序填入
     async function handleBatchFilesUpload(fileList) {
       const files = Array.from(fileList).filter(f => f.type.startsWith('image/'));
       if (files.length === 0) {
-        showToast('請選擇圖片檔案 (JPG, PNG, WebP)', 'warning');
+        showToast('請選擇圖片檔案 (JPG / PNG / WebP)', 'error');
         return;
       }
 
-      showToast(`正在智慧配對並處理 ${files.length} 張照片...`, 'info');
+      // 依檔名自然排序 (例如 1.jpg, 2.jpg ... 32.jpg)
+      files.sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: 'base' }));
+
+      showToast(`正在最佳化處理 ${files.length} 張照片...`, 'info');
       const stage = appState.currentStage;
-      const currentCards = getStageCards(stage);
-      let matchedCount = 0;
+      const cards = getStageCards(stage);
 
       for (let i = 0; i < files.length; i++) {
         const file = files[i];
-        try {
-          const compressedDataUrl = await compressImageFile(file);
-          const rawName = file.name.replace(/\.[^/.]+$/, '').trim();
-          const normalizedKey = rawName.toLowerCase().replace(/[^a-z0-9_-]/g, '');
+        const compressedDataUrl = await compressImageFile(file);
+        const cleanName = file.name.replace(/\.[^/.]+$/, '').replace(/^\d+[\s._-]*/, '').trim();
 
-          // 1. 嘗試在當前階段卡片中尋找相符的英文 key 或 label 開頭
-          let targetIdx = currentCards.findIndex(card => {
-            const cardKey = (card.key || card.id || '').toLowerCase();
-            const cardLabelFirstWord = (card.label || '').split(/\s+/)[0].toLowerCase();
-            return (normalizedKey && (cardKey === normalizedKey || cardLabelFirstWord === normalizedKey));
+        if (i < cards.length) {
+          updateCardData(stage, i, {
+            image: compressedDataUrl,
+            label: cleanName || cards[i].label,
+            isCustom: true
           });
-
-          // 2. 若無精準英文檔名配對，則尋找尚未替換過自訂圖片的槽位，或依序填入
-          if (targetIdx === -1) {
-            const firstEmptyCustomIdx = currentCards.findIndex(c => !c.isCustom);
-            if (firstEmptyCustomIdx !== -1) {
-              targetIdx = firstEmptyCustomIdx;
-            } else if (i < currentCards.length) {
-              targetIdx = i;
-            }
-          } else {
-            matchedCount++;
-          }
-
-          if (targetIdx !== -1 && targetIdx < currentCards.length) {
-            const existingCard = currentCards[targetIdx];
-            // 若是精準英文配對且原本已有雙語標籤，保留原本雙語標籤；否則使用檔名
-            const finalLabel = (normalizedKey && (existingCard.key === normalizedKey))
-              ? existingCard.label
-              : (rawName || existingCard.label);
-
-            updateCardData(stage, targetIdx, {
-              image: compressedDataUrl,
-              label: finalLabel,
-              isCustom: true
-            });
-          } else {
-            // 若上傳張數超過目前槽位且無匹配，自動擴充新卡片
-            const newCard = {
-              id: `custom_${Date.now()}_${i}`,
-              key: normalizedKey || `custom_${i}`,
-              label: rawName || `情緒圖片 ${i + 1}`,
-              image: compressedDataUrl,
-              isCustom: true
-            };
-            if (stage === 1) appState.stage1Cards.push(newCard);
-            else if (stage === 2) appState.stage2ExtraCards.push(newCard);
-            else appState.stage3Cards.push(newCard);
-          }
-        } catch (err) {
-          console.error('圖片處理失敗', err);
+        } else {
+          // 若上傳數量超過目前卡片數，自動新增卡片
+          const newCard = {
+            id: `custom_${Date.now()}_${i}`,
+            label: cleanName || `自訂情緒 #${i + 1}`,
+            image: compressedDataUrl,
+            isCustom: true
+          };
+          if (stage === 1) appState.stage1Cards.push(newCard);
+          else if (stage === 2) appState.stage2ExtraCards.push(newCard);
+          else appState.stage3Cards.push(newCard);
         }
       }
 
-      appState.drawnIndices[stage] = [];
       updateStageBadges();
       renderCardsManagerGrid();
       applyVisualParams();
       saveStateToStorage();
-
-      if (matchedCount > 0) {
-        showToast(`匯入完成！其中 ${matchedCount} 張已依英文檔名自動精準對位。`, 'success');
-      } else {
-        showToast(`已成功匯入 ${files.length} 張照片！`, 'success');
-      }
+      showToast(`成功匯入並最佳化 ${files.length} 張情緒照片！`, 'success');
     }
 
     // --------------------------------------------------------------------------
-    // 8. Canva 簡報 / 嵌入純淨模式切換
+    // 7. 訊息提示框 (Toast) 與安全字串處理
     // --------------------------------------------------------------------------
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const colors = {
+        success: 'bg-emerald-600 text-white',
+        error: 'bg-rose-600 text-white',
+        info: 'bg-slate-800 text-white'
+      };
+      toast.className = `px-4 py-2.5 rounded-xl shadow-lg text-xs sm:text-sm font-semibold transition-all transform translate-y-0 opacity-100 ${colors[type] || colors.info}`;
+      toast.textContent = message;
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(-8px)';
+        setTimeout(() => toast.remove(), 300);
+      }, 3000);
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    // --------------------------------------------------------------------------
+    // 8. Canva 簡報 / 嵌入純淨模式切換與高度自動縮放適應
+    // --------------------------------------------------------------------------
+    function autoFitEmbedViewport() {
+      const mainEl = document.querySelector('main');
+      const stageSection = document.getElementById('wheel-stage-section');
+      const isEmbed = document.getElementById('main-header').classList.contains('hidden');
+
+      if (!isEmbed) {
+        stageSection.style.transform = '';
+        stageSection.style.transformOrigin = '';
+        mainEl.style.overflow = '';
+        mainEl.style.height = '';
+        mainEl.style.paddingTop = '';
+        mainEl.style.paddingBottom = '';
+        return;
+      }
+
+      // 在嵌入模式下，預留上下安全邊距並等比例縮放整個轉盤舞台，確保頂部三階段按鈕與底部旋轉鈕 100% 完整露出
+      mainEl.style.overflow = 'hidden';
+      mainEl.style.height = '100vh';
+      mainEl.style.paddingTop = '12px';
+      mainEl.style.paddingBottom = '12px';
+
+      stageSection.style.transform = 'scale(1)';
+      const availableH = window.innerHeight - 28;
+      const availableW = window.innerWidth - 24;
+      const contentH = stageSection.scrollHeight;
+      const contentW = stageSection.scrollWidth;
+
+      const scale = Math.min(1, availableH / contentH, availableW / contentW);
+      stageSection.style.transformOrigin = 'center center';
+      stageSection.style.transform = `scale(${scale.toFixed(3)})`;
+    }
+
     function setEmbedMode(enabled) {
       const header = document.getElementById('main-header');
       const workspace = document.getElementById('settings-workspace');
@@ -1205,7 +1146,10 @@
         workspace.classList.remove('hidden');
         exitBtn.classList.add('hidden');
       }
+      requestAnimationFrame(autoFitEmbedViewport);
     }
+
+    window.addEventListener('resize', autoFitEmbedViewport);
 
     // --------------------------------------------------------------------------
     // 9. 事件綁定與初始化
@@ -1543,9 +1487,10 @@
       bindAllEvents();
       switchStage(appState.currentStage);
 
-      // 檢查網址是否帶有 ?embed=true (Canva 嵌入自動進入純淨簡報模式)
+      // 檢查網址是否帶有 ?embed=true，或偵測到處於 iframe (Canva / CodePen) 內嵌環境時自動進入純淨簡報模式
       const urlParams = new URLSearchParams(window.location.search);
-      if (urlParams.get('embed') === 'true') {
+      const isInIframe = window.self !== window.top;
+      if (urlParams.get('embed') === 'true' || isInIframe) {
         setEmbedMode(true);
       }
     });
